@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORBIX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:        #0b0d12;
+      --bg2:       #111520;
+      --bg3:       #181d2a;
+      --border:    #232840;
+      --border2:   #2e3555;
+      --text:      #e2e8f8;
+      --muted:     #6b7599;
+      --muted2:    #8a92b3;
+      --primary:   #5b8fff;
+      --primary-d: #3a6fd8;
+      --green:     #34d399;
+      --orange:    #fb923c;
+      --red:       #f87171;
+      --purple:    #a78bfa;
+      --yellow:    #fbbf24;
+      --mono:      'JetBrains Mono', monospace;
+      --sans:      'Syne', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      overflow: hidden;
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── Header ── */
+    #header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px 10px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      background: var(--bg);
+    }
+
+    .logo { display: flex; align-items: center; gap: 7px; }
+
+    .logo-mark {
+      width: 26px; height: 26px;
+      background: linear-gradient(135deg, var(--primary), var(--purple));
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 800; color: #fff;
+      font-family: var(--sans);
+      letter-spacing: -1px;
+      flex-shrink: 0;
+    }
+
+    .logo-text {
+      font-size: 15px; font-weight: 800;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, var(--primary), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #health-btn {
+      background: none;
+      border: 1px solid var(--border2);
+      color: var(--muted2);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-family: var(--mono);
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex; align-items: center; gap: 5px;
+    }
+    #health-btn:hover { border-color: var(--green); color: var(--green); }
+
+    .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--muted);
+      transition: background 0.3s;
+    }
+    .dot.online  { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .dot.offline { background: var(--red); }
+
+    /* ── Tabs ── */
+    #tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      background: var(--bg);
+    }
+
+    .tab {
+      flex: 1;
+      padding: 9px 4px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    .tab-panel { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+    .tab-panel.active { display: flex; }
+
+    /* ── Analyze Panel ── */
+    #panel-analyze {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
+      padding: 10px 12px 12px;
+      gap: 8px;
+    }
+
+    /* ── Selection Banner ── */
+    #selection-banner {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      border-radius: 8px;
+      padding: 8px 11px;
+      flex-shrink: 0;
+    }
+    #selection-banner.visible { display: flex; }
+
+    .selection-icon {
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .selection-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .selection-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--green);
+      margin-bottom: 1px;
+    }
+
+    .selection-preview {
+      font-size: 10px;
+      font-family: var(--mono);
+      color: var(--muted2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .selection-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .sel-btn {
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-family: var(--mono);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: 1px solid;
+    }
+
+    .sel-btn-use {
+      background: rgba(52,211,153,0.15);
+      border-color: rgba(52,211,153,0.4);
+      color: var(--green);
+    }
+    .sel-btn-use:hover { background: rgba(52,211,153,0.25); }
+
+    .sel-btn-dismiss {
+      background: transparent;
+      border-color: var(--border2);
+      color: var(--muted);
+    }
+    .sel-btn-dismiss:hover { border-color: var(--red); color: var(--red); }
+
+    /* ── Grab button ── */
+    #grab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 10px;
+      background: rgba(91,143,255,0.08);
+      border: 1px dashed rgba(91,143,255,0.35);
+      border-radius: 8px;
+      color: var(--primary);
+      font-size: 11px;
+      font-family: var(--mono);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      flex-shrink: 0;
+      letter-spacing: 0.3px;
+    }
+    #grab-btn:hover {
+      background: rgba(91,143,255,0.14);
+      border-color: rgba(91,143,255,0.6);
+    }
+    #grab-btn:active { transform: scale(0.98); }
+    #grab-btn .grab-pulse {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--primary);
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    /* ── Lang row ── */
+    #lang-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    #lang-row label { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+
+    #lang-select {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-family: var(--mono);
+      outline: none;
+      cursor: pointer;
+    }
+    #lang-select:focus { border-color: var(--primary); }
+
+    /* ── Editor ── */
+    #editor-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+    }
+
+    #editor {
+      width: 100%; height: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text);
+      resize: none;
+      outline: none;
+      transition: border-color 0.15s;
+      tab-size: 2;
+    }
+    #editor:focus { border-color: var(--border2); }
+    #editor::placeholder { color: var(--muted); }
+
+    #char-count {
+      position: absolute;
+      bottom: 8px; right: 10px;
+      font-size: 10px;
+      font-family: var(--mono);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    /* ── Action buttons ── */
+    #actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      padding: 8px 6px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-family: var(--sans);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      letter-spacing: 0.2px;
+    }
+
+    .action-btn:disabled { opacity: 0.45; cursor: wait; transform: none !important; }
+    .action-btn:not(:disabled):hover { transform: translateY(-1px); filter: brightness(1.1); }
+    .action-btn:not(:disabled):active { transform: translateY(0); }
+
+    .btn-explain  { background: linear-gradient(135deg,#1e3a8a,#2563eb); color:#fff; border-color:#3b82f6; }
+    .btn-refactor { background: linear-gradient(135deg,#065f46,#059669); color:#fff; border-color:#10b981; }
+    .btn-optimize { background: linear-gradient(135deg,#7c2d12,#ea580c); color:#fff; border-color:#f97316; }
+    .btn-tests    { background: linear-gradient(135deg,#4c1d95,#7c3aed); color:#fff; border-color:#8b5cf6; }
+    .btn-bugs     { background: linear-gradient(135deg,#7f1d1d,#dc2626); color:#fff; border-color:#ef4444; }
+
+    /* wide button spanning all 3 cols */
+    .btn-wide { grid-column: 1 / -1; }
+
+    /* ── Status ── */
+    #status {
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--muted);
+      min-height: 16px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    #status.loading { color: var(--primary); }
+    #status.ok      { color: var(--green); }
+    #status.error   { color: var(--red); }
+
+    .spinner {
+      width: 10px; height: 10px;
+      border: 1.5px solid var(--border2);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    .loading .spinner { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Result ── */
+    #result {
+      flex: 1.2;
+      min-height: 0;
+      overflow-y: auto;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    #result::-webkit-scrollbar { width: 5px; }
+    #result::-webkit-scrollbar-track { background: transparent; }
+    #result::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+    .placeholder-text {
+      color: var(--muted);
+      font-size: 12px;
+      font-family: var(--mono);
+      text-align: center;
+      padding: 20px 0;
+      line-height: 1.7;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+
+    .field-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .field-value {
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+
+    .field-value.code-block {
+      font-family: var(--mono);
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 11.5px;
+    }
+
+    /* copy button on code blocks */
+    .code-wrap { position: relative; }
+    .copy-btn {
+      position: absolute;
+      top: 6px; right: 6px;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-family: var(--mono);
+      color: var(--muted2);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .copy-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .copy-btn.copied { border-color: var(--green); color: var(--green); }
+
+    .field-divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+    .result-title {
+      font-size: 14px; font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      font-family: var(--sans);
+    }
+
+    /* bug items */
+    .bug-item {
+      background: rgba(248,113,113,0.06);
+      border: 1px solid rgba(248,113,113,0.2);
+      border-left: 3px solid var(--red);
+      border-radius: 6px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+      line-height: 1.6;
+      color: var(--muted2);
+      font-family: var(--mono);
+    }
+    .bug-item:last-child { margin-bottom: 0; }
+    .bug-severity {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 3px;
+    }
+    .sev-high   { color: var(--red); }
+    .sev-medium { color: var(--orange); }
+    .sev-low    { color: var(--yellow); }
+    .sev-info   { color: var(--primary); }
+
+    .error-box {
+      background: rgba(248,113,113,0.08);
+      border: 1px solid rgba(248,113,113,0.3);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .error-box .error-title { color: var(--red); font-weight: 700; font-size: 12px; margin-bottom: 6px; }
+    .error-box .error-msg   { color: var(--muted2); font-family: var(--mono); font-size: 11px; line-height: 1.6; }
+
+    /* ── Settings ── */
+    #panel-settings { padding: 14px; overflow-y: auto; gap: 14px; flex: 1; }
+    #panel-settings::-webkit-scrollbar { width: 5px; }
+    #panel-settings::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+    .settings-section {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .settings-section h3 {
+      font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1px;
+      color: var(--muted); margin-bottom: 12px;
+    }
+
+    .setting-row { margin-bottom: 12px; }
+    .setting-row:last-child { margin-bottom: 0; }
+    .setting-label { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 4px; display: block; }
+    .setting-desc  { font-size: 11px; color: var(--muted); margin-bottom: 6px; line-height: 1.5; }
+
+    .setting-input {
+      width: 100%;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .setting-input:focus { border-color: var(--primary); }
+    .setting-input::placeholder { color: var(--muted); }
+    .setting-input[type="password"] { letter-spacing: 2px; }
+    .setting-input[type="password"]::placeholder { letter-spacing: 0; }
+
+    .save-btn {
+      width: 100%; padding: 9px;
+      background: linear-gradient(135deg, var(--primary-d), var(--primary));
+      color: #fff; border: none; border-radius: 8px;
+      font-family: var(--sans); font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: all 0.15s;
+      margin-top: 4px; letter-spacing: 0.5px;
+    }
+    .save-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+    .save-feedback {
+      text-align: center; font-size: 11px;
+      font-family: var(--mono); color: var(--green);
+      margin-top: 6px; min-height: 16px;
+    }
+
+    .info-box {
+      background: rgba(91,143,255,0.07);
+      border: 1px solid rgba(91,143,255,0.2);
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-size: 11.5px; font-family: var(--mono);
+      color: var(--muted2); line-height: 1.7;
+      margin-bottom: 12px;
+    }
+    .info-box strong { color: var(--primary); }
+    .info-box code {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 4px; padding: 1px 5px; font-size: 11px;
+    }
+
+    /* ── About ── */
+    #panel-about { padding: 16px; overflow-y: auto; flex: 1; }
+
+    .about-logo { text-align: center; margin-bottom: 18px; }
+    .about-logo-mark {
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, var(--primary), var(--purple));
+      border-radius: 14px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 26px; font-weight: 800; color: #fff;
+      font-family: var(--sans); letter-spacing: -2px; margin-bottom: 8px;
+    }
+    .about-title {
+      font-size: 20px; font-weight: 800; letter-spacing: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .about-tagline { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-top: 4px; }
+
+    .feature-card {
+      background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px; margin-bottom: 8px;
+      display: flex; gap: 12px; align-items: flex-start;
+    }
+    .feature-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+    .feature-name { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+    .feature-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+    .version-badge { text-align: center; font-size: 11px; font-family: var(--mono); color: var(--muted); margin-top: 14px; }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- Header -->
+  <div id="header">
+    <div class="logo">
+      <div class="logo-mark">O</div>
+      <span class="logo-text">ORBIX</span>
+    </div>
+    <button id="health-btn" title="Check server connection">
+      <div class="dot" id="server-dot"></div>
+      <span id="server-label">server</span>
+    </button>
+  </div>
+
+  <!-- Tabs -->
+  <div id="tabs">
+    <div class="tab active" data-tab="analyze">Analyze</div>
+    <div class="tab" data-tab="settings">Settings</div>
+    <div class="tab" data-tab="about">About</div>
+  </div>
+
+  <!-- ── Analyze Tab ── -->
+  <div class="tab-panel active" id="tab-analyze">
+    <div id="panel-analyze">
+
+      <!-- Selection detected banner -->
+      <div id="selection-banner">
+        <span class="selection-icon">✂️</span>
+        <div class="selection-info">
+          <div class="selection-label">Selection detected</div>
+          <div class="selection-preview" id="selection-preview">…</div>
+        </div>
+        <div class="selection-actions">
+          <button class="sel-btn sel-btn-use"     id="sel-use-btn">Use it</button>
+          <button class="sel-btn sel-btn-dismiss" id="sel-dismiss-btn">✕</button>
+        </div>
+      </div>
+
+      <!-- Grab highlighted code button -->
+      <button id="grab-btn" title="Grab highlighted code from the page">
+        <div class="grab-pulse"></div>
+        Grab highlighted code from page
+      </button>
+
+      <!-- Language selector -->
+      <div id="lang-row">
+        <label for="lang-select">Language:</label>
+        <select id="lang-select">
+          <option value="">Auto-detect</option>
+          <option value="javascript">JavaScript</option>
+          <option value="typescript">TypeScript</option>
+          <option value="python">Python</option>
+          <option value="java">Java</option>
+          <option value="cpp">C++</option>
+          <option value="c">C</option>
+          <option value="go">Go</option>
+          <option value="rust">Rust</option>
+          <option value="php">PHP</option>
+          <option value="ruby">Ruby</option>
+          <option value="swift">Swift</option>
+          <option value="kotlin">Kotlin</option>
+          <option value="css">CSS</option>
+          <option value="html">HTML</option>
+          <option value="sql">SQL</option>
+          <option value="bash">Bash</option>
+        </select>
+      </div>
+
+      <!-- Editor -->
+      <div id="editor-wrap">
+        <textarea id="editor" placeholder="Paste or type code here… or grab it from the page above ↑" spellcheck="false"></textarea>
+        <span id="char-count">0 chars</span>
+      </div>
+
+      <!-- Action buttons: 3-column grid, bugs spans full width -->
+      <div id="actions">
+        <button class="action-btn btn-explain"  id="btn-explain">  💡 Explain  </button>
+        <button class="action-btn btn-refactor" id="btn-refactor"> 🔧 Refactor </button>
+        <button class="action-btn btn-optimize" id="btn-optimize"> ⚡ Optimize </button>
+        <button class="action-btn btn-tests"    id="btn-tests">    🧪 Tests    </button>
+        <button class="action-btn btn-bugs btn-wide" id="btn-bugs"> 🐛 Find Bugs & Security Issues </button>
+      </div>
+
+      <!-- Status -->
+      <div id="status">
+        <div class="spinner"></div>
+        <span id="status-text">Ready.</span>
+      </div>
+
+      <!-- Result -->
+      <div id="result">
+        <div class="placeholder-text">
+          Highlight code on any page → click "Grab"<br/>or paste code above, then pick an action.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Settings Tab ── -->
+  <div class="tab-panel" id="tab-settings">
+    <div id="panel-settings">
+
+      <div class="info-box">
+        <strong>Local server required.</strong><br/>
+        ORBIX uses a local Node.js server to call the AI model.<br/>
+        Run: <code>node server.js</code> in your project folder.
+      </div>
+
+      <div class="settings-section">
+        <h3>Server</h3>
+        <div class="setting-row">
+          <label class="setting-label">Server URL</label>
+          <div class="setting-desc">URL of the local ORBIX server (default: localhost:3000)</div>
+          <input class="setting-input" id="set-server-url" type="text" placeholder="http://localhost:3000" />
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>AI Model</h3>
+        <div class="setting-row">
+          <label class="setting-label">OpenRouter API Key</label>
+          <div class="setting-desc">Get your key at openrouter.ai — stored locally in Chrome only.</div>
+          <input class="setting-input" id="set-api-key" type="password" placeholder="sk-or-v1-…" autocomplete="off" />
+        </div>
+        <div class="setting-row">
+          <label class="setting-label">Model</label>
+          <div class="setting-desc">OpenRouter model slug to use for analysis.</div>
+          <input class="setting-input" id="set-model" type="text" placeholder="openai/gpt-4o-mini" />
+        </div>
+      </div>
+
+      <button class="save-btn" id="save-settings">Save Settings</button>
+      <div class="save-feedback" id="save-feedback"></div>
+
+    </div>
+  </div>
+
+  <!-- ── About Tab ── -->
+  <div class="tab-panel" id="tab-about">
+    <div id="panel-about">
+      <div class="about-logo">
+        <div class="about-logo-mark">O</div>
+        <div class="about-title">ORBIX</div>
+        <div class="about-tagline">AI-powered code companion</div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">✂️</div>
+        <div>
+          <div class="feature-name">Highlight &amp; Grab</div>
+          <div class="feature-desc">Select any code on a webpage, click "Grab highlighted code" — it lands in the editor instantly. No copying, no pasting.</div>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">💡</div>
+        <div>
+          <div class="feature-name">Explain</div>
+          <div class="feature-desc">Deep-dive explanations of any code block — understand what it does, how it works, and why.</div>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">🔧</div>
+        <div>
+          <div class="feature-name">Refactor</div>
+          <div class="feature-desc">Clean up messy code with readability improvements, best practices, and modern patterns.</div>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <div>
+          <div class="feature-name">Optimize</div>
+          <div class="feature-desc">Performance analysis and optimizations — algorithms, memory, and execution efficiency.</div>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">🧪</div>
+        <div>
+          <div class="feature-name">Generate Tests</div>
+          <div class="feature-desc">Purpose-aware unit tests covering happy paths, edge cases, and failure modes.</div>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">🐛</div>
+        <div>
+          <div class="feature-name">Find Bugs</div>
+          <div class="feature-desc">Scans for bugs, security vulnerabilities, logic errors, and code smells with severity ratings.</div>
+        </div>
+      </div>
+
+      <div class="version-badge">ORBIX v1.1.0 · Manifest V3 · Chrome 116+</div>
+    </div>
+  </div>
+
+</div>
+
+<script src="sidepanel.js"></script>
+</body>
+</html>
